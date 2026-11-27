@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CirilicaLingo — Ruska cirilica za Slovence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lavender: #b09ed8;
+      --lavender-dark: #927ec2;
+      --lavender-tint: #f3effa;
+      --border-soft: #e5e0f0;
+      --ink-main: #2b2638;
+      --red-main: #ea2b2b;
+      --red-dark: #c41c1c;
+      --red-tint: #fff0f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8f6fc;
+      color: var(--ink-main);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Allow top header controls to wrap cleanly without right-edge clipping */
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* Tactile 3D Duolingo-style button press */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 transparent !important;
+    }
+
+    .btn-lavender {
+      background-color: #b09ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #927ec2;
+    }
+    .btn-lavender:hover:not(:disabled) {
+      background-color: #a38fd1;
+    }
+
+    .btn-red {
+      background-color: #ea2b2b;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #c41c1c;
+    }
+    .btn-red:hover:not(:disabled) {
+      background-color: #d92323;
+    }
+
+    .btn-card {
+      background-color: #ffffff;
+      color: #2b2638;
+      border: 2px solid #e5e0f0;
+      box-shadow: 0 4px 0 #e5e0f0;
+    }
+    .btn-card:hover:not(:disabled) {
+      background-color: #faf8fe;
+      border-color: #cbbbe8;
+    }
+
+    .btn-card-selected {
+      background-color: #f3effa;
+      color: #5b478a;
+      border: 2px solid #b09ed8;
+      box-shadow: 0 4px 0 #927ec2;
+    }
+
+    .btn-card-correct {
+      background-color: #f3effa;
+      color: #5b478a;
+      border: 2px solid #b09ed8;
+      box-shadow: 0 4px 0 #927ec2;
+    }
+
+    .btn-card-wrong {
+      background-color: #fff0f0;
+      color: #c41c1c;
+      border: 2px solid #ea2b2b;
+      box-shadow: 0 4px 0 #c41c1c;
+      animation: cardShake 0.36s ease;
+    }
+
+    .btn-matched {
+      background-color: #f3effa;
+      color: #7963ad;
+      border: 2px solid #b09ed8;
+      opacity: 0.65;
+      box-shadow: none;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes popFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popFade 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- TOP NAVIGATION & HUD -->
+  <header class="sticky top-0 z-30 bg-white border-b-2 border-[#e5e0f0] px-3 sm:px-5 py-2.5 overflow-x-hidden">
+    <div class="max-w-2xl mx-auto topbar-inner">
+      <!-- Brand / Home Button -->
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left rounded-2xl pr-2 py-1 hover:bg-[#f8f6fc] transition min-w-0 shrink-0">
+        <div class="w-10 h-10 rounded-2xl bg-[#b09ed8] border-b-4 border-[#927ec2] flex items-center justify-center text-white font-black text-xl shrink-0">
+          Я
+        </div>
+        <div class="leading-tight min-w-0">
+          <div class="font-black text-base sm:text-lg text-[#2b2638] truncate">CirilicaLingo</div>
+          <div class="text-[11px] font-extrabold text-[#7d7494] tracking-wide">SLO → RUS CIRILICA</div>
+        </div>
+      </button>
+
+      <!-- Stats & Controls -->
+      <div class="topbar-controls">
+        <div class="bg-[#fff9e6] border-2 border-[#f5dfa0] rounded-xl px-2.5 py-1 text-xs sm:text-sm font-black text-[#a67600] shrink-0" title="Izkušnje (XP)">
+          ⚡ <span id="hud-xp">0</span>
+        </div>
+        <div class="bg-[#fff0f0] border-2 border-[#f7c8c8] rounded-xl px-2.5 py-1 text-xs sm:text-sm font-black text-[#c41c1c] shrink-0" title="Življenja">
+          ❤️ <span id="hud-hearts">5</span>
+        </div>
+
+        <!-- Hints Toggle Button -->
+        <button id="toggle-hints-top" type="button" class="btn-3d btn-card rounded-xl px-2.5 py-1.5 text-xs font-extrabold flex items-center gap-1 shrink-0" aria-pressed="true">
+          <span>💡</span>
+          <span id="hints-label-top">Namigi: VKLOP</span>
+        </button>
+
+        <!-- Sound Toggle Button -->
+        <button id="toggle-sound-btn" type="button" class="btn-3d btn-card rounded-xl px-2.5 py-1.5 text-xs font-extrabold shrink-0" title="Zvok vklop/izklop" aria-pressed="true">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <!-- Abeceda Cheat Sheet Button -->
+        <button id="open-abeceda-btn" type="button" class="btn-3d btn-lavender rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black shrink-0">
+          📖 Abeceda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 pb-36">
+
+    <!-- HOME VIEW: SKILL PATH -->
+    <section id="home-view" class="space-y-6">
+      <div class="bg-white border-2 border-[#e5e0f0] rounded-3xl p-4 sm:p-5 flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-[#f3effa] border-2 border-[#b09ed8] flex items-center justify-center text-3xl shrink-0">
+          🦉
+        </div>
+        <div>
+          <h1 class="font-black text-lg sm:text-xl text-[#2b2638]">Pozdravljen! Učenje cirilice za Slovence</h1>
+          <p class="text-xs sm:text-sm font-bold text-[#665e7a] mt-1 leading-relaxed">
+            Večino glasov že poznaš iz slovenščine. Vsaka lekcija izbere svež nabor nalog in premeša odgovore, da se res naučiš brati.
+          </p>
+        </div>
+      </div>
+
+      <div id="units-container" class="space-y-4"></div>
+
+      <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#e5e0f0]">
+        <p class="text-xs font-bold text-[#7d7494]">
+          Napredek in nedavne vaje se shranijo lokalno v brskalniku.
+        </p>
+        <button id="reset-progress-btn" type="button" class="text-xs font-extrabold text-[#c41c1c] hover:underline py-1 px-2">
+          Ponastavi napredek
+        </button>
+      </div>
+    </section>
+
+    <!-- LESSON VIEW -->
+    <section id="lesson-view" class="hidden space-y-6">
+      <!-- Lesson Top Progress & Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button id="exit-lesson-btn" type="button" class="btn-3d btn-card rounded-xl w-10 h-10 flex items-center justify-center font-black text-base shrink-0" title="Zapusti lekcijo">
+          ✕
+        </button>
+
+        <div class="flex-1 h-4 bg-[#e5e0f0] rounded-full overflow-hidden p-0.5">
+          <div id="lesson-progress-fill" class="h-full bg-[#b09ed8] rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <button id="toggle-hints-lesson" type="button" class="btn-3d btn-card rounded-xl px-2.5 py-2 text-xs font-extrabold flex items-center gap-1 shrink-0" aria-pressed="true">
+          <span>💡</span>
+          <span id="hints-label-lesson">Namigi: VKLOP</span>
+        </button>
+
+        <div id="lesson-counter" class="text-xs font-black text-[#665e7a] tabular-nums shrink-0">
+          1 / 6
+        </div>
+      </div>
+
+      <!-- Active Exercise Stage -->
+      <div id="exercise-container" class="animate-pop"></div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="summary-view" class="hidden text-center py-6 space-y-6 animate-pop">
+      <div id="summary-emoji" class="text-6xl">🎉</div>
+      <div class="space-y-2">
+        <h2 id="summary-title" class="text-2xl sm:text-3xl font-black text-[#2b2638]">Lekcija zaključena!</h2>
+        <p id="summary-subtitle" class="text-sm sm:text-base font-bold text-[#665e7a] max-w-md mx-auto">
+          Odlično delo! Tvoje oči vse hitreje prepoznavajo ruske črke.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+        <div class="bg-white border-2 border-[#e5e0f0] rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-[#7d7494]">Zbrani XP</div>
+          <div id="summary-xp" class="text-2xl font-black text-[#7963ad] mt-1">+20 XP</div>
+        </div>
+        <div class="bg-white border-2 border-[#e5e0f0] rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-[#7d7494]">Natančnost</div>
+          <div id="summary-accuracy" class="text-2xl font-black text-[#2b2638] mt-1">100%</div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+        <button id="retry-unit-btn" type="button" class="btn-3d btn-card rounded-2xl px-6 py-3.5 font-black text-sm uppercase tracking-wider flex-1">
+          Nova runda vaj
+        </button>
+        <button id="back-to-path-btn" type="button" class="btn-3d btn-lavender rounded-2xl px-6 py-3.5 font-black text-sm uppercase tracking-wider flex-1">
+          Nazaj na enote
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FIXED BOTTOM FEEDBACK / CHECK BAR FOR LESSONS -->
+  <footer id="lesson-footer" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-[#e5e0f0]">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div id="feedback-area" class="flex-1 min-h-[44px] flex items-center">
+        <span class="text-sm font-bold text-[#7d7494]">Izberi odgovor in pritisni Preveri.</span>
+      </div>
+      <button id="primary-action-btn" type="button" disabled class="btn-3d btn-lavender disabled:opacity-40 disabled:cursor-not-allowed rounded-2xl px-7 py-3.5 font-black text-sm uppercase tracking-wider shrink-0">
+        Preveri
+      </button>
+    </div>
+  </footer>
+
+  <!-- ABECEDA MODAL -->
+  <div id="abeceda-modal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="abeceda-modal-title">
+    <div class="bg-white border-2 border-[#e5e0f0] rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b-2 border-[#e5e0f0] flex items-center justify-between gap-3 bg-[#faf8fe]">
+        <div>
+          <h2 id="abeceda-modal-title" class="font-black text-lg sm:text-xl text-[#2b2638]">Ruska abeceda za Slovence</h2>
+          <p class="text-xs font-bold text-[#665e7a]">Vseh 33 črk in kako zvenijo v slovenščini</p>
+        </div>
+        <button id="close-abeceda-btn" type="button" class="btn-3d btn-card rounded-xl w-10 h-10 flex items-center justify-center font-black text-base shrink-0" aria-label="Zapri abecedo">
+          ✕
+        </button>
+      </div>
+
+      <div class="px-5 py-3 border-b border-[#e5e0f0] bg-white">
+        <input id="abeceda-filter-input" type="text" placeholder="Išči črko ali glas (npr. ž, r, я, mleko)..." class="w-full rounded-xl border-2 border-[#e5e0f0] px-3.5 py-2 text-sm font-bold text-[#2b2638] focus:outline-none focus:border-[#b09ed8]" />
+      </div>
+
+      <div id="abeceda-list" class="p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (FOR RESET / EXIT) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white border-2 border-[#e5e0f0] rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div id="confirm-title" class="font-black text-xl text-[#2b2638]">Potrditev</div>
+      <p id="confirm-message" class="text-sm font-bold text-[#665e7a]"></p>
+      <div class="flex gap-3 pt-1">
+        <button id="confirm-cancel-btn" type="button" class="btn-3d btn-card rounded-2xl py-3 px-4 font-black text-sm flex-1">
+          Prekliči
+        </button>
+        <button id="confirm-ok-btn" type="button" class="btn-3d btn-red rounded-2xl py-3 px-4 font-black text-sm flex-1">
+          Potrdi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TINY FALLBACK ERROR BANNER (ONLY SHOWN IF AN UNEXPECTED ERROR OCCURS) -->
+  <div id="error-banner" class="hidden fixed bottom-2 left-2 right-2 z-50 bg-[#fff0f0] border-2 border-[#ea2b2b] text-[#c41c1c] rounded-2xl px-4 py-2.5 text-xs font-extrabold flex items-center justify-between gap-2 shadow-lg">
+    <span id="error-banner-text">Prišlo je do nepričakovane napake.</span>
+    <button id="dismiss-error-btn" type="button" class="underline font-black shrink-0">Skrij</button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. ERROR VISIBILITY & HTML ESCAPING HELPERS
+         ===================================================================== */
+      function showErrorBanner(msg) {
+        try {
+          const banner = document.getElementById("error-banner");
+          const text = document.getElementById("error-banner-text");
+          if (banner && text) {
+            text.textContent = msg || "Prišlo je do nepričakovane napake.";
+            banner.classList.remove("hidden");
+          }
+        } catch (_) {
+          // Ignore secondary banner failures
+        }
+      }
+
+      window.addEventListener("error", function (event) {
+        showErrorBanner("Napaka v skripti: " + (event && event.message ? event.message : "neznana napaka"));
+      });
+
+      window.addEventListener("unhandledrejection", function (event) {
+        const reason = event && event.reason ? String(event.reason) : "neobdelana obljuba";
+        showErrorBanner("Napaka: " + reason);
+      });
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function shuffleCopy(list) {
+        const arr = Array.isArray(list) ? list.slice() : [];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      /* =====================================================================
+         2. SAFE WEB AUDIO API SOUND ENGINE
+         ===================================================================== */
+      const SoundFX = (function () {
+        let audioCtx = null;
+
+        function ensureContext() {
+          try {
+            if (!state.soundEnabled) return null;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) {
+              audioCtx = new Ctx();
+            }
+            if (audioCtx.state === "suspended") {
+              audioCtx.resume().catch(function () {});
+            }
+            return audioCtx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function tone(freq, duration, delay, type, volume) {
+          try {
+            const ctx = ensureContext();
+            if (!ctx) return;
+            const startAt = ctx.currentTime + (delay || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, startAt);
+            gain.gain.setValueAtTime(volume || 0.08, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.0008, startAt + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + duration);
+          } catch (_) {
+            // Silently ignore blocked or unsupported Web Audio
+          }
+        }
+
+        return {
+          tap: function () {
+            tone(540, 0.055, 0, "sine", 0.06);
+          },
+          correct: function () {
+            tone(587.33, 0.12, 0, "triangle", 0.11);
+            tone(880, 0.22, 0.08, "triangle", 0.11);
+          },
+          wrong: function () {
+            tone(220, 0.15, 0, "sawtooth", 0.08);
+            tone(165, 0.22, 0.1, "sawtooth", 0.08);
+          },
+          complete: function () {
+            tone(523.25, 0.12, 0, "triangle", 0.11);
+            tone(659.25, 0.12, 0.09, "triangle", 0.11);
+            tone(783.99, 0.14, 0.18, "triangle", 0.11);
+            tone(1046.5, 0.28, 0.28, "triangle", 0.12);
+          }
+        };
+      })();
+
+      /* =====================================================================
+         3. COMPLETE 33-LETTER RUSSIAN ALPHABET DATA (FOR ABECEDA MODAL)
+         ===================================================================== */
+      const ALPHABET_33 = [
+        { letter: "А а", slo: "a", note: "kot v 'mama'" },
+        { letter: "Б б", slo: "b", note: "kot v 'brat'" },
+        { letter: "В в", slo: "v", note: "lažni prijatelj! Zveni kot V (voda)" },
+        { letter: "Г г", slo: "g", note: "kot v 'gora'" },
+        { letter: "Д д", slo: "d", note: "kot v 'dan'" },
+        { letter: "Е е", slo: "je / e", note: "kot 'je' v 'jez'" },
+        { letter: "Ё ё", slo: "jo", note: "vedno poudarjeno 'jo' (ёж = jež)" },
+        { letter: "Ж ж", slo: "ž", note: "kot slovenski Ž (žena)" },
+        { letter: "З з", slo: "z", note: "kot slovenski Z (zima)" },
+        { letter: "И и", slo: "i", note: "kot slovenski I (ime)" },
+        { letter: "Й й", slo: "j", note: "kratki 'j' na koncu zlogov (moj)" },
+        { letter: "К к", slo: "k", note: "kot v 'kruh'" },
+        { letter: "Л л", slo: "l", note: "kot v 'les'" },
+        { letter: "М м", slo: "m", note: "kot v 'miza'" },
+        { letter: "Н н", slo: "n", note: "lažni prijatelj! Zveni kot N (nos)" },
+        { letter: "О о", slo: "o / a", note: "poudarjeno O, nepoudarjeno pogosto A" },
+        { letter: "П п", slo: "p", note: "kot v 'pes'" },
+        { letter: "Р р", slo: "r", note: "lažni prijatelj! Zveni kot R (roka)" },
+        { letter: "С с", slo: "s", note: "lažni prijatelj! Zveni kot S (sonce)" },
+        { letter: "Т т", slo: "t", note: "kot v 'teater'" },
+        { letter: "У у", slo: "u", note: "lažni prijatelj! Zveni kot U (uho)" },
+        { letter: "Ф ф", slo: "f", note: "kot v 'film'" },
+        { letter: "Х х", slo: "h", note: "lažni prijatelj! Zveni kot H (hleb)" },
+        { letter: "Ц ц", slo: "c", note: "kot slovenski C (cvet)" },
+        { letter: "Ч ч", slo: "č", note: "kot slovenski Č (čas)" },
+        { letter: "Ш ш", slo: "š", note: "kot slovenski Š (šola)" },
+        { letter: "Щ щ", slo: "šč", note: "mehak, dolg šč (boršč)" },
+        { letter: "Ъ ъ", slo: "trdi znak", note: "kratek premor med zlogoma" },
+        { letter: "Ы ы", slo: "trdi i", note: "globok 'i' zadaj v ustih" },
+        { letter: "Ь ь", slo: "mehki znak", note: "zmehča soglasnik pred njim (konj)" },
+        { letter: "Э э", slo: "e", note: "trši, odprt 'e' (ekran)" },
+        { letter: "Ю ю", slo: "ju", note: "kot 'ju' v 'jug'" },
+        { letter: "Я я", slo: "ja", note: "kot 'ja' v 'jabolko'" }
+      ];
+
+      /* =====================================================================
+         4. CURRICULUM: 4 UNITS WITH 12+ EXERCISES EACH (VARIED TYPES)
+            Types:
+              - "mc": multiple choice (options shuffled dynamically every run)
+              - "tiles": tap tiles to build expected answer
+              - "match": 4 pairs matching game
+         ===================================================================== */
+      const UNITS = [
+        {
+          id: "u1",
+          title: "Enota 1: Enake črke in »lažni prijatelji«",
+          subtitle: "В=v, Н=n, Р=r, С=s, У=u, Х=h ter znane črke А, О, М, Т, К, Е.",
+          badge: "1",
+          exercises: [
+            {
+              id: "u1-e1",
+              type: "mc",
+              prompt: "Kateri glas predstavlja črka Р v ruski cirilici?",
+              display: "Р",
+              hint: "V latinici izgleda kot P, v cirilici pa je R (kot v 'roka').",
+              options: ["r", "p", "n", "v"],
+              answer: "r",
+              explain: "Р = slovenski R (npr. рука = roka)."
+            },
+            {
+              id: "u1-e2",
+              type: "mc",
+              prompt: "Kako prebereš rusko črko Н?",
+              display: "Н",
+              hint: "Lažni prijatelj: prečka na sredini namiguje na slovenski N (nos).",
+              options: ["n", "h", "r", "s"],
+              answer: "n",
+              explain: "Н = slovenski N (npr. нос = nos)."
+            },
+            {
+              id: "u1-e3",
+              type: "mc",
+              prompt: "Kateri glas je črka С?",
+              display: "С",
+              hint: "Izgleda kot latinica C, ampak zveni kot slovenski S.",
+              options: ["s", "c", "k", "v"],
+              answer: "s",
+              explain: "С = slovenski S (npr. сестра = sestra)."
+            },
+            {
+              id: "u1-e4",
+              type: "mc",
+              prompt: "Kako zveni črka В v cirilici?",
+              display: "В",
+              hint: "Velika B v cirilici pomeni slovenski V (voda).",
+              options: ["v", "b", "d", "m"],
+              answer: "v",
+              explain: "В = slovenski V (npr. вода = voda)."
+            },
+            {
+              id: "u1-e5",
+              type: "mc",
+              prompt: "Kateri glas je črka У?",
+              display: "У",
+              hint: "Zveni kot slovenski U (npr. uho = ухо).",
+              options: ["u", "v", "j", "o"],
+              answer: "u",
+              explain: "У = slovenski U."
+            },
+            {
+              id: "u1-e6",
+              type: "mc",
+              prompt: "Kako se bere črka Х?",
+              display: "Х",
+              hint: "V cirilici je Х slovenski H (kot v 'hleb').",
+              options: ["h", "k", "s", "č"],
+              answer: "h",
+              explain: "Х = slovenski H."
+            },
+            {
+              id: "u1-e7",
+              type: "mc",
+              prompt: "Kako se bere beseda МОСТ?",
+              display: "МОСТ",
+              hint: "М=m, О=o, С=s, Т=t — slovenska beseda, ki jo dobro poznaš!",
+              options: ["most", "mora", "mot", "rost"],
+              answer: "most",
+              explain: "МОСТ = most (isti pomen in koren kot v slovenščini)."
+            },
+            {
+              id: "u1-e8",
+              type: "mc",
+              prompt: "Kaj piše tukaj: КОТ?",
+              display: "КОТ",
+              hint: "К=k, О=o, Т=t.",
+              options: ["kot (maček)", "krog", "konj", "kura"],
+              answer: "kot (maček)",
+              explain: "К-О-Т se bere 'kot' in pomeni maček."
+            },
+            {
+              id: "u1-e9",
+              type: "mc",
+              prompt: "Preberi besedo: НОС",
+              display: "НОС",
+              hint: "Н=n, О=o, С=s.",
+              options: ["nos", "hos", "ros", "vos"],
+              answer: "nos",
+              explain: "Н-О-С = nos."
+            },
+            {
+              id: "u1-e10",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "МАМА",
+              hint: "М=m, А=a, М=m, А=a.",
+              tiles: ["ma", "ma", "ta", "no"],
+              target: ["ma", "ma"],
+              explain: "МАМА se bere 'mama'."
+            },
+            {
+              id: "u1-e11",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "ТОМ",
+              hint: "Т=t, О=o, М=m.",
+              tiles: ["tom", "son", "rak", "dom"],
+              target: ["tom"],
+              explain: "ТОМ se bere 'tom'."
+            },
+            {
+              id: "u1-e12",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "РОСА",
+              hint: "Р=r, О=o, С=s, А=a.",
+              tiles: ["ro", "sa", "po", "ta"],
+              target: ["ro", "sa"],
+              explain: "РОСА = rosa."
+            },
+            {
+              id: "u1-e13",
+              type: "match",
+              prompt: "Poveži cirilico s slovenskim glasom:",
+              hint: "Pazi na lažne prijatelje: В=v, Н=n, Р=r, С=s.",
+              pairs: [
+                { left: "В", right: "v" },
+                { left: "Н", right: "n" },
+                { left: "Р", right: "r" },
+                { left: "С", right: "s" }
+              ],
+              explain: "В=v, Н=n, Р=r, С=s — odlična osnova!"
+            }
+          ]
+        },
+        {
+          id: "u2",
+          title: "Enota 2: Šumniki in osnovne črke",
+          subtitle: "Ж=ž, Ч=č, Ш=š, Ц=c ter Б, Г, Д, З, И, Л, П, Ф.",
+          badge: "2",
+          exercises: [
+            {
+              id: "u2-e1",
+              type: "mc",
+              prompt: "Kateri slovenski glas je črka Ж?",
+              display: "Ж",
+              hint: "Kot v besedi 'žena' ali 'žaba'.",
+              options: ["ž", "š", "č", "z"],
+              answer: "ž",
+              explain: "Ж = slovenski Ž."
+            },
+            {
+              id: "u2-e2",
+              type: "mc",
+              prompt: "Kateri slovenski glas je črka Ч?",
+              display: "Ч",
+              hint: "Kot v besedi 'čas' ali 'človek'.",
+              options: ["č", "c", "š", "k"],
+              answer: "č",
+              explain: "Ч = slovenski Č."
+            },
+            {
+              id: "u2-e3",
+              type: "mc",
+              prompt: "Kateri slovenski glas je črka Ш?",
+              display: "Ш",
+              hint: "Kot v besedi 'šola'.",
+              options: ["š", "ž", "č", "m"],
+              answer: "š",
+              explain: "Ш = slovenski Š."
+            },
+            {
+              id: "u2-e4",
+              type: "mc",
+              prompt: "Kateri slovenski glas je črka Ц?",
+              display: "Ц",
+              hint: "Kot v besedi 'cvet' ali 'cena'.",
+              options: ["c", "č", "z", "s"],
+              answer: "c",
+              explain: "Ц = slovenski C."
+            },
+            {
+              id: "u2-e5",
+              type: "mc",
+              prompt: "Kako se bere beseda ШКОЛА?",
+              display: "ШКОЛА",
+              hint: "Ш=š, К=k, О=o, Л=l, А=a.",
+              options: ["škola", "čkola", "žkola", "skola"],
+              answer: "škola",
+              explain: "ШКОЛА = škola (šola)."
+            },
+            {
+              id: "u2-e6",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ДОМ?",
+              display: "ДОМ",
+              hint: "Д=d, О=o, М=m — zelo znana slovanska beseda.",
+              options: ["dom / hiša", "dan", "dim", "dno"],
+              answer: "dom / hiša",
+              explain: "ДОМ = dom."
+            },
+            {
+              id: "u2-e7",
+              type: "mc",
+              prompt: "Kako se bere beseda ЧАС?",
+              display: "ЧАС",
+              hint: "Ч=č, А=a, С=s.",
+              options: ["čas", "cas", "šas", "žac"],
+              answer: "čas",
+              explain: "ЧАС = čas (v ruščini pomeni tudi uro)."
+            },
+            {
+              id: "u2-e8",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ДРУГ?",
+              display: "ДРУГ",
+              hint: "Д=d, Р=r, У=u, Г=g.",
+              options: ["prijatelj / drug", "drevo", "dlaka", "drva"],
+              answer: "prijatelj / drug",
+              explain: "ДРУГ = prijatelj (v slovenščini poznamo 'drug')."
+            },
+            {
+              id: "u2-e9",
+              type: "mc",
+              prompt: "Kako se bere beseda ЗИМА?",
+              display: "ЗИМА",
+              hint: "З=z, И=i, М=m, А=a.",
+              options: ["zima", "žima", "šima", "sima"],
+              answer: "zima",
+              explain: "ЗИМА = zima."
+            },
+            {
+              id: "u2-e10",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "БРАТ",
+              hint: "Б=b, Р=r, А=a, Т=t.",
+              tiles: ["brat", "grad", "vrat", "šum"],
+              target: ["brat"],
+              explain: "БРАТ = brat."
+            },
+            {
+              id: "u2-e11",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "ЛИПА",
+              hint: "Л=l, И=i, П=p, А=a.",
+              tiles: ["li", "pa", "ko", "za"],
+              target: ["li", "pa"],
+              explain: "ЛИПА = lipa."
+            },
+            {
+              id: "u2-e12",
+              type: "match",
+              prompt: "Poveži črke s slovenskim glasom:",
+              hint: "Poslušaj razliko med Ж, Ч, Ш in Ц.",
+              pairs: [
+                { left: "Ж", right: "ž" },
+                { left: "Ч", right: "č" },
+                { left: "Ш", right: "š" },
+                { left: "Ц", right: "c" }
+              ],
+              explain: "Šumniki in Ц so v slovenščini domači."
+            }
+          ]
+        },
+        {
+          id: "u3",
+          title: "Enota 3: Posebne ruske črke",
+          subtitle: "Я=ja, Ю=ju, Ё=jo, Й=j, Щ=šč, Ь (mehki znak), Ы.",
+          badge: "3",
+          exercises: [
+            {
+              id: "u3-e1",
+              type: "mc",
+              prompt: "Kateri glas predstavlja črka Я?",
+              display: "Я",
+              hint: "Kot 'ja' v slovenski besedi 'jabolko'.",
+              options: ["ja", "ju", "jo", "r"],
+              answer: "ja",
+              explain: "Я = ja (npr. яблоко = jabolko)."
+            },
+            {
+              id: "u3-e2",
+              type: "mc",
+              prompt: "Kateri glas predstavlja črka Ю?",
+              display: "Ю",
+              hint: "Kot 'ju' v besedi 'jug'.",
+              options: ["ju", "ja", "u", "o"],
+              answer: "ju",
+              explain: "Ю = ju (npr. юг = jug)."
+            },
+            {
+              id: "u3-e3",
+              type: "mc",
+              prompt: "Kako zveni črka Ё?",
+              display: "Ё",
+              hint: "Vedno se bere kot poudarjeno 'jo'.",
+              options: ["jo", "je", "e", "ja"],
+              answer: "jo",
+              explain: "Ё = jo."
+            },
+            {
+              id: "u3-e4",
+              type: "mc",
+              prompt: "Kaj pomeni črka Ь (mehki znak)?",
+              display: "Ь",
+              hint: "Nima svojega samostojnega glasu, ampak zmehča soglasnik pred seboj (kot 'nj' v konj).",
+              options: ["zmehča soglasnik pred njim", "beri kot 'b'", "beri kot 'j' na začetku", "beri kot 'h'"],
+              answer: "zmehča soglasnik pred njim",
+              explain: "Ь je mehki znak (npr. конь = konj)."
+            },
+            {
+              id: "u3-e5",
+              type: "mc",
+              prompt: "Kako se bere črka Й?",
+              display: "Й",
+              hint: "Kratki 'j' na koncu zlogov (npr. мой = moj).",
+              options: ["j (kratki)", "i (dolgi)", "ž", "č"],
+              answer: "j (kratki)",
+              explain: "Й = kratki j (мой = moj)."
+            },
+            {
+              id: "u3-e6",
+              type: "mc",
+              prompt: "Kako se bere beseda МОЙ?",
+              display: "МОЙ",
+              hint: "М=m, О=o, Й=j.",
+              options: ["moj", "moi", "maj", "mut"],
+              answer: "moj",
+              explain: "МОЙ = moj."
+            },
+            {
+              id: "u3-e7",
+              type: "mc",
+              prompt: "Kako se bere beseda КОНЬ?",
+              display: "КОНЬ",
+              hint: "К=k, О=o, Н=n, Ь zmehča n → konj.",
+              options: ["konj", "kon", "koni", "kan"],
+              answer: "konj",
+              explain: "КОНЬ = konj."
+            },
+            {
+              id: "u3-e8",
+              type: "mc",
+              prompt: "Kateri glas je črka Щ?",
+              display: "Щ",
+              hint: "Mehak, dolg 'šč' (kot v boršč).",
+              options: ["šč", "ž", "c", "t"],
+              answer: "šč",
+              explain: "Щ = mehak, dolg šč."
+            },
+            {
+              id: "u3-e9",
+              type: "mc",
+              prompt: "Kako se bere beseda ЮГ?",
+              display: "ЮГ",
+              hint: "Ю=ju, Г=g.",
+              options: ["jug", "jag", "jog", "lug"],
+              answer: "jug",
+              explain: "ЮГ = jug."
+            },
+            {
+              id: "u3-e10",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "ТВОЙ",
+              hint: "Т=t, В=v, О=o, Й=j.",
+              tiles: ["tvoj", "moj", "svoj", "kraj"],
+              target: ["tvoj"],
+              explain: "ТВОЙ = tvoj."
+            },
+            {
+              id: "u3-e11",
+              type: "tiles",
+              prompt: "Sestavi prečrkovanje besede:",
+              display: "ДЕНЬ",
+              hint: "Д=d, Е=je, Н=n, Ь=mehki znak.",
+              tiles: ["denj", "dan", "dom", "let"],
+              target: ["denj"],
+              explain: "ДЕНЬ = dan."
+            },
+            {
+              id: "u3-e12",
+              type: "match",
+              prompt: "Poveži posebne črke z njihovim glasom:",
+              hint: "Я=ja, Ю=ju, Ё=jo, Й=j.",
+              pairs: [
+                { left: "Я", right: "ja" },
+                { left: "Ю", right: "ju" },
+                { left: "Ё", right: "jo" },
+                { left: "Й", right: "j" }
+              ],
+              explain: "Odlično! Te črke se v ruščini pojavljajo zelo pogosto."
+            }
+          ]
+        },
+        {
+          id: "u4",
+          title: "Enota 4: Slovanske sorodne besede",
+          subtitle: "Prepoznaj pomen ruskih besed s pomočjo slovenščine.",
+          badge: "4",
+          exercises: [
+            {
+              id: "u4-e1",
+              type: "mc",
+              prompt: "Kaj pomeni beseda МОЛОКО?",
+              display: "МОЛОКО",
+              hint: "V slovenščini je to mleko (v ruščini se izgovori malakó).",
+              options: ["mleko", "moka", "maslo", "med"],
+              answer: "mleko",
+              explain: "МОЛОКО = mleko."
+            },
+            {
+              id: "u4-e2",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ВОДА?",
+              display: "ВОДА",
+              hint: "В=v, О=o, Д=d, А=a.",
+              options: ["voda", "vrata", "vojska", "veter"],
+              answer: "voda",
+              explain: "ВОДА = voda."
+            },
+            {
+              id: "u4-e3",
+              type: "mc",
+              prompt: "Kaj pomeni beseda СЕСТРА?",
+              display: "СЕСТРА",
+              hint: "С=s, Е=je, С=s, Т=t, Р=r, А=a.",
+              options: ["sestra", "sreda", "sreča", "svetloba"],
+              answer: "sestra",
+              explain: "СЕСТРА = sestra."
+            },
+            {
+              id: "u4-e4",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ГОРОД?",
+              display: "ГОРОД",
+              hint: "Sorodno slovenskemu 'grad' — v ruščini pomeni mesto.",
+              options: ["mesto", "gozd", "gora", "grob"],
+              answer: "mesto",
+              explain: "ГОРОД = mesto (sorodno s 'grad')."
+            },
+            {
+              id: "u4-e5",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ЗЕМЛЯ?",
+              display: "ЗЕМЛЯ",
+              hint: "З=z, Е=je, М=m, Л=l, Я=ja.",
+              options: ["zemlja", "zvezda", "zelje", "zrak"],
+              answer: "zemlja",
+              explain: "ЗЕМЛЯ = zemlja."
+            },
+            {
+              id: "u4-e6",
+              type: "mc",
+              prompt: "Kaj pomeni beseda СЕРДЦЕ?",
+              display: "СЕРДЦЕ",
+              hint: "С=s, Е=e, Р=r, Д=d, Ц=c, Е=e.",
+              options: ["srce", "srebro", "sneg", "sonce"],
+              answer: "srce",
+              explain: "СЕРДЦЕ = srce."
+            },
+            {
+              id: "u4-e7",
+              type: "mc",
+              prompt: "Kaj pomeni beseda НОЧЬ?",
+              display: "НОЧЬ",
+              hint: "Н=n, О=o, Ч=č, Ь=mehki znak.",
+              options: ["noč", "nos", "novica", "noga"],
+              answer: "noč",
+              explain: "НОЧЬ = noč."
+            },
+            {
+              id: "u4-e8",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ЛЕТО?",
+              display: "ЛЕТО",
+              hint: "Л=l, Е=je, Т=t, О=o.",
+              options: ["poletje", "letalo", "led", "list"],
+              answer: "poletje",
+              explain: "ЛЕТО = poletje."
+            },
+            {
+              id: "u4-e9",
+              type: "mc",
+              prompt: "Kaj pomeni beseda РЕКА?",
+              display: "РЕКА",
+              hint: "Р=r, Е=re, К=k, А=a.",
+              options: ["reka", "riba", "roka", "rob"],
+              answer: "reka",
+              explain: "РЕКА = reka."
+            },
+            {
+              id: "u4-e10",
+              type: "mc",
+              prompt: "Kaj pomeni beseda ОКНО?",
+              display: "ОКНО",
+              hint: "О=o, К=k, Н=n, О=o.",
+              options: ["okno", "oko", "oblak", "ogenj"],
+              answer: "okno",
+              explain: "ОКНО = okno."
+            },
+            {
+              id: "u4-e11",
+              type: "tiles",
+              prompt: "Prevedi v slovenščino s pomočjo ploščic:",
+              display: "БРАТ",
+              hint: "БРАТ pomeni brat.",
+              tiles: ["brat", "sestra", "mesto", "voda"],
+              target: ["brat"],
+              explain: "БРАТ = brat."
+            },
+            {
+              id: "u4-e12",
+              type: "tiles",
+              prompt: "Prevedi v slovenščino s pomočjo ploščic:",
+              display: "ВОДА",
+              hint: "ВОДА pomeni voda.",
+              tiles: ["voda", "mleko", "noč", "reka"],
+              target: ["voda"],
+              explain: "ВОДА = voda."
+            },
+            {
+              id: "u4-e13",
+              type: "match",
+              prompt: "Poveži rusko besedo s slovenskim pomenom:",
+              hint: "Poišči znane slovanske korenine.",
+              pairs: [
+                { left: "ВОДА", right: "voda" },
+                { left: "СЕСТРА", right: "sestra" },
+                { left: "ЗЕМЛЯ", right: "zemlja" },
+                { left: "РЕКА", right: "reka" }
+              ],
+              explain: "Slovanske korenine ti pri branju cirilice močno pomagajo!"
+            }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+         5. SINGLE PLAIN STATE OBJECT + SAFE STORAGE PERSISTENCE
+         ===================================================================== */
+      const STORAGE_KEY = "cirilicalingo_state_v1";
+      const EXERCISES_PER_LESSON = 6;
+      const MAX_HEARTS = 5;
+
+      function defaultState() {
+        return {
+          xp: 0,
+          hearts: MAX_HEARTS,
+          completedUnits: [],
+          hintsEnabled: true,
+          soundEnabled: true,
+          recentIds: [],
+          view: "home", // "home" | "lesson" | "summary"
+          activeUnitId: null,
+          lessonQueue: [],
+          lessonIndex: 0,
+          correctCount: 0,
+          totalAttempts: 0,
+          checkedCurrent: false,
+          selectedOption: null,
+          selectedTileIndices: [],
+          matchedPairs: [],
+          pendingMatchLeft: null,
+          wrongMatchPair: null
+        };
+      }
+
+      const state = defaultState();
+
+      function savePersistentState() {
+        try {
+          const payload = {
+            xp: state.xp,
+            hearts: state.hearts,
+            completedUnits: state.completedUnits,
+            hintsEnabled: state.hintsEnabled,
+            soundEnabled: state.soundEnabled,
+            recentIds: state.recentIds
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {
+          // Storage may be restricted; keep running in memory
+        }
+      }
+
+      function loadPersistentState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+
+          if (typeof parsed.xp === "number" && Number.isFinite(parsed.xp)) {
+            state.xp = Math.max(0, Math.floor(parsed.xp));
+          }
+          if (typeof parsed.hearts === "number" && Number.isFinite(parsed.hearts)) {
+            state.hearts = Math.max(0, Math.min(MAX_HEARTS, Math.floor(parsed.hearts)));
+          }
+          if (Array.isArray(parsed.completedUnits)) {
+            state.completedUnits = parsed.completedUnits.filter(function (id) {
+              return typeof id === "string";
+            });
+          }
+          if (typeof parsed.hintsEnabled === "boolean") {
+            state.hintsEnabled = parsed.hintsEnabled;
+          }
+          if (typeof parsed.soundEnabled === "boolean") {
+            state.soundEnabled = parsed.soundEnabled;
+          }
+          if (Array.isArray(parsed.recentIds)) {
+            state.recentIds = parsed.recentIds.filter(function (id) {
+              return typeof id === "string";
+            }).slice(-24);
+          }
+        } catch (_) {
+          // Ignore malformed storage
+        }
+      }
+
+      function recordRecentExerciseIds(ids) {
+        const clean = ids.filter(function (id) {
+          return typeof id === "string";
+        });
+        const merged = state.recentIds.filter(function (id) {
+          return clean.indexOf(id) === -1;
+        }).concat(clean);
+        state.recentIds = merged.slice(-24);
+        savePersistentState();
+      }
+
+      /* =====================================================================
+         6. EXERCISE SELECTION & PREPARATION (NON-REPETITIVE + SHUFFLED)
+         ===================================================================== */
+      function buildLessonQueue(unit) {
+        const all = Array.isArray(unit.exercises) ? unit.exercises : [];
+        const recentSet = new Set(state.recentIds);
+
+        // Prioritize unseen / less recently seen exercises first
+        const freshPool = shuffleCopy(all.filter(function (ex) {
+          return !recentSet.has(ex.id);
+        }));
+        const seenPool = shuffleCopy(all.filter(function (ex) {
+          return recentSet.has(ex.id);
+        }));
+
+        const orderedPool = freshPool.concat(seenPool);
+        const picked = orderedPool.slice(0, Math.min(EXERCISES_PER_LESSON, orderedPool.length));
+
+        return picked.map(function (ex) {
+          if (ex.type === "mc") {
+            return Object.assign({}, ex, {
+              shuffledOptions: shuffleCopy(ex.options)
+            });
+          }
+          if (ex.type === "tiles") {
+            return Object.assign({}, ex, {
+              shuffledTiles: shuffleCopy(ex.tiles)
+            });
+          }
+          if (ex.type === "match") {
+            return Object.assign({}, ex, {
+              shuffledLeft: shuffleCopy(ex.pairs.map(function (p) { return p.left; })),
+              shuffledRight: shuffleCopy(ex.pairs.map(function (p) { return p.right; }))
+            });
+          }
+          return Object.assign({}, ex);
+        });
+      }
+
+      function getActiveUnit() {
+        return UNITS.find(function (u) { return u.id === state.activeUnitId; }) || UNITS[0];
+      }
+
+      function getCurrentExercise() {
+        return state.lessonQueue[state.lessonIndex] || null;
+      }
+
+      /* =====================================================================
+         7. RENDERING FUNCTIONS
+         ===================================================================== */
+      function renderHud() {
+        document.getElementById("hud-xp").textContent = String(state.xp);
+        document.getElementById("hud-hearts").textContent = String(state.hearts);
+
+        const hintText = state.hintsEnabled ? "Namigi: VKLOP" : "Namigi: IZKLOP";
+        const topBtn = document.getElementById("toggle-hints-top");
+        const topLabel = document.getElementById("hints-label-top");
+        const lessonBtn = document.getElementById("toggle-hints-lesson");
+        const lessonLabel = document.getElementById("hints-label-lesson");
+
+        if (topLabel) topLabel.textContent = hintText;
+        if (lessonLabel) lessonLabel.textContent = state.hintsEnabled ? "VKLOP" : "IZKLOP";
+
+        [topBtn, lessonBtn].forEach(function (btn) {
+          if (!btn) return;
+          btn.setAttribute("aria-pressed", state.hintsEnabled ? "true" : "false");
+          if (state.hintsEnabled) {
+            btn.classList.remove("opacity-60");
+          } else {
+            btn.classList.add("opacity-60");
+          }
+        });
+
+        const soundBtn = document.getElementById("toggle-sound-btn");
+        const soundIcon = document.getElementById("sound-icon");
+        if (soundBtn) soundBtn.setAttribute("aria-pressed", state.soundEnabled ? "true" : "false");
+        if (soundIcon) soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+      }
+
+      function renderHomeView() {
+        const container = document.getElementById("units-container");
+        if (!container) return;
+
+        const html = UNITS.map(function (unit, idx) {
+          const isCompleted = state.completedUnits.indexOf(unit.id) !== -1;
+          const prevCompleted = idx === 0 || state.completedUnits.indexOf(UNITS[idx - 1].id) !== -1;
+          const isUnlocked = prevCompleted || isCompleted;
+
+          const statusBadge = isCompleted
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-black bg-[#f3effa] text-[#68529c] border border-[#b09ed8]">✓ Opravljeno</span>'
+            : isUnlocked
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-black bg-[#f3effa] text-[#68529c]">Na voljo</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-black bg-[#f2f0f7] text-[#857d99]">Zaklenjeno</span>';
+
+          const btnLabel = isCompleted ? "Ponovi" : "Začni";
+          const btnClass = isUnlocked ? "btn-lavender" : "btn-card opacity-55 cursor-not-allowed";
+
+          return (
+            '<div class="bg-white border-2 border-[#e5e0f0] rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div class="flex items-start gap-3.5">' +
+                '<div class="w-12 h-12 rounded-2xl ' + (isUnlocked ? 'bg-[#b09ed8] border-b-4 border-[#927ec2] text-white' : 'bg-[#ece8f5] text-[#857d99]') + ' flex items-center justify-center font-black text-lg shrink-0">' +
+                  escapeHtml(unit.badge) +
+                '</div>' +
+                '<div class="space-y-1">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<h2 class="font-black text-base sm:text-lg text-[#2b2638]">' + escapeHtml(unit.title) + '</h2>' +
+                    statusBadge +
+                  '</div>' +
+                  '<p class="text-xs sm:text-sm font-bold text-[#665e7a]">' + escapeHtml(unit.subtitle) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-start-unit="' + escapeHtml(unit.id) + '" ' + (isUnlocked ? '' : 'disabled') + ' class="btn-3d ' + btnClass + ' rounded-2xl px-6 py-3 font-black text-sm uppercase tracking-wider shrink-0">' +
+                btnLabel +
+              '</button>' +
+            '</div>'
+          );
+        }).join("");
+
+        container.innerHTML = html;
+      }
+
+      function renderHintBox(hintText) {
+        if (!state.hintsEnabled || !hintText) return "";
+        return (
+          '<div class="bg-[#f3effa] border-2 border-[#d8cef0] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold text-[#533f82] flex items-start gap-2">' +
+            '<span class="shrink-0">💡</span>' +
+            '<span>' + escapeHtml(hintText) + '</span>' +
+          '</div>'
+        );
+      }
+
+      function renderExercise() {
+        const ex = getCurrentExercise();
+        const container = document.getElementById("exercise-container");
+        if (!ex || !container) return;
+
+        const total = state.lessonQueue.length || 1;
+        const pct = Math.round(((state.lessonIndex) / total) * 100);
+        document.getElementById("lesson-progress-fill").style.width = pct + "%";
+        document.getElementById("lesson-counter").textContent = (state.lessonIndex + 1) + " / " + total;
+
+        let bodyHtml = "";
+
+        if (ex.type === "mc") {
+          const optionsHtml = (ex.shuffledOptions || []).map(function (opt) {
+            let cls = "btn-card";
+            if (state.checkedCurrent) {
+              if (opt === ex.answer) {
+                cls = "btn-card-correct";
+              } else if (opt === state.selectedOption && opt !== ex.answer) {
+                cls = "btn-card-wrong";
+              }
+            } else if (opt === state.selectedOption) {
+              cls = "btn-card-selected";
+            }
+
+            return (
+              '<button type="button" data-mc-option="' + escapeHtml(opt) + '" ' + (state.checkedCurrent ? 'disabled' : '') + ' class="btn-3d ' + cls + ' rounded-2xl p-4 font-black text-base sm:text-lg text-center w-full">' +
+                escapeHtml(opt) +
+              '</button>'
+            );
+          }).join("");
+
+          bodyHtml =
+            '<div class="space-y-5">' +
+              '<div class="text-center space-y-2">' +
+                '<div class="inline-block px-3 py-1 rounded-full bg-[#f3effa] text-[#68529c] text-xs font-extrabold uppercase tracking-wider">Izberi pravilen odgovor</div>' +
+                '<h2 class="text-xl sm:text-2xl font-black text-[#2b2638]">' + escapeHtml(ex.prompt) + '</h2>' +
+              '</div>' +
+              '<div class="bg-white border-2 border-[#e5e0f0] rounded-3xl py-7 px-4 text-center">' +
+                '<div class="text-4xl sm:text-6xl font-black text-[#2b2638] tracking-wide">' + escapeHtml(ex.display) + '</div>' +
+              '</div>' +
+              renderHintBox(ex.hint) +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                optionsHtml +
+              '</div>' +
+            '</div>';
+        } else if (ex.type === "tiles") {
+          const pickedHtml = state.selectedTileIndices.map(function (tileIdx) {
+            const word = ex.shuffledTiles[tileIdx];
+            return (
+              '<button type="button" data-remove-tile="' + tileIdx + '" ' + (state.checkedCurrent ? 'disabled' : '') + ' class="btn-3d btn-card-selected rounded-xl px-4 py-2 font-black text-base">' +
+                escapeHtml(word) +
+              '</button>'
+            );
+          }).join("");
+
+          const bankHtml = (ex.shuffledTiles || []).map(function (word, idx) {
+            const isUsed = state.selectedTileIndices.indexOf(idx) !== -1;
+            return (
+              '<button type="button" data-pick-tile="' + idx + '" ' + (isUsed || state.checkedCurrent ? 'disabled' : '') + ' class="btn-3d btn-card rounded-xl px-4 py-2.5 font-black text-base ' + (isUsed ? 'opacity-35' : '') + '">' +
+                escapeHtml(word) +
+              '</button>'
+            );
+          }).join("");
+
+          bodyHtml =
+            '<div class="space-y-5">' +
+              '<div class="text-center space-y-2">' +
+                '<div class="inline-block px-3 py-1 rounded-full bg-[#f3effa] text-[#68529c] text-xs font-extrabold uppercase tracking-wider">Sestavi s ploščicami</div>' +
+                '<h2 class="text-xl sm:text-2xl font-black text-[#2b2638]">' + escapeHtml(ex.prompt) + '</h2>' +
+              '</div>' +
+              '<div class="bg-white border-2 border-[#e5e0f0] rounded-3xl py-6 px-4 text-center">' +
+                '<div class="text-4xl sm:text-5xl font-black text-[#2b2638] tracking-wide">' + escapeHtml(ex.display) + '</div>' +
+              '</div>' +
+              renderHintBox(ex.hint) +
+              '<div class="min-h-[64px] bg-white border-2 border-dashed border-[#cbbbe8] rounded-2xl p-3 flex flex-wrap items-center gap-2">' +
+                (pickedHtml || '<span class="text-xs font-bold text-[#857d99] px-2">Tapni ploščice spodaj za sestavo odgovora...</span>') +
+              '</div>' +
+              '<div class="flex flex-wrap justify-center gap-2.5 pt-1">' +
+                bankHtml +
+              '</div>' +
+            '</div>';
+        } else if (ex.type === "match") {
+          const leftHtml = (ex.shuffledLeft || []).map(function (item) {
+            const isMatched = state.matchedPairs.indexOf(item) !== -1;
+            const isSelected = state.pendingMatchLeft === item;
+            const isWrong = state.wrongMatchPair && state.wrongMatchPair.left === item;
+            let cls = "btn-card";
+            if (isMatched) cls = "btn-matched";
+            else if (isWrong) cls = "btn-card-wrong";
+            else if (isSelected) cls = "btn-card-selected";
+
+            return (
+              '<button type="button" data-match-left="' + escapeHtml(item) + '" ' + (isMatched || state.checkedCurrent ? 'disabled' : '') + ' class="btn-3d ' + cls + ' rounded-2xl p-3.5 font-black text-base sm:text-lg w-full text-center">' +
+                escapeHtml(item) +
+              '</button>'
+            );
+          }).join("");
+
+          const rightHtml = (ex.shuffledRight || []).map(function (item) {
+            const matchedLeft = findMatchedLeftForRight(ex, item);
+            const isMatched = matchedLeft && state.matchedPairs.indexOf(matchedLeft) !== -1;
+            const isWrong = state.wrongMatchPair && state.wrongMatchPair.right === item;
+            let cls = "btn-card";
+            if (isMatched) cls = "btn-matched";
+            else if (isWrong) cls = "btn-card-wrong";
+
+            return (
+              '<button type="button" data-match-right="' + escapeHtml(item) + '" ' + (isMatched || state.checkedCurrent ? 'disabled' : '') + ' class="btn-3d ' + cls + ' rounded-2xl p-3.5 font-black text-base sm:text-lg w-full text-center">' +
+                escapeHtml(item) +
+              '</button>'
+            );
+          }).join("");
+
+          bodyHtml =
+            '<div class="space-y-5">' +
+              '<div class="text-center space-y-2">' +
+                '<div class="inline-block px-3 py-1 rounded-full bg-[#f3effa] text-[#68529c] text-xs font-extrabold uppercase tracking-wider">Poveži pare</div>' +
+                '<h2 class="text-xl sm:text-2xl font-black text-[#2b2638]">' + escapeHtml(ex.prompt) + '</h2>' +
+              '</div>' +
+              renderHintBox(ex.hint) +
+              '<div class="grid grid-cols-2 gap-3">' +
+                '<div class="space-y-2.5">' + leftHtml + '</div>' +
+                '<div class="space-y-2.5">' + rightHtml + '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        container.innerHTML = bodyHtml;
+        renderLessonFooter(ex);
+      }
+
+      function findMatchedLeftForRight(ex, rightVal) {
+        if (!ex || !Array.isArray(ex.pairs)) return null;
+        const found = ex.pairs.find(function (p) { return p.right === rightVal; });
+        return found ? found.left : null;
+      }
+
+      function canCheckCurrentExercise(ex) {
+        if (!ex) return false;
+        if (ex.type === "mc") return state.selectedOption !== null;
+        if (ex.type === "tiles") return state.selectedTileIndices.length > 0;
+        if (ex.type === "match") return Array.isArray(ex.pairs) && state.matchedPairs.length === ex.pairs.length;
+        return false;
+      }
+
+      function renderLessonFooter(ex) {
+        const footer = document.getElementById("lesson-footer");
+        const feedbackArea = document.getElementById("feedback-area");
+        const actionBtn = document.getElementById("primary-action-btn");
+        if (!footer || !feedbackArea || !actionBtn || !ex) return;
+
+        footer.classList.remove("hidden");
+
+        if (!state.checkedCurrent) {
+          footer.className = "fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-[#e5e0f0]";
+          actionBtn.className = "btn-3d btn-lavender disabled:opacity-40 disabled:cursor-not-allowed rounded-2xl px-7 py-3.5 font-black text-sm uppercase tracking-wider shrink-0";
+          actionBtn.textContent = "Preveri";
+          actionBtn.disabled = !canCheckCurrentExercise(ex);
+
+          if (ex.type === "match") {
+            const done = state.matchedPairs.length;
+            const total = ex.pairs ? ex.pairs.length : 4;
+            feedbackArea.innerHTML = '<span class="text-sm font-bold text-[#665e7a]">Povezano: <strong class="text-[#2b2638]">' + done + ' / ' + total + '</strong> parov</span>';
+          } else {
+            feedbackArea.innerHTML = '<span class="text-sm font-bold text-[#7d7494]">Izberi odgovor in pritisni Preveri.</span>';
+          }
+        } else {
+          const isLast = state.lessonIndex >= state.lessonQueue.length - 1;
+          actionBtn.disabled = false;
+          actionBtn.textContent = isLast ? "Zaključi" : "Naprej";
+
+          if (state.lastAnswerCorrect) {
+            footer.className = "fixed bottom-0 inset-x-0 z-30 bg-[#f3effa] border-t-2 border-[#b09ed8]";
+            actionBtn.className = "btn-3d btn-lavender rounded-2xl px-7 py-3.5 font-black text-sm uppercase tracking-wider shrink-0";
+            feedbackArea.innerHTML =
+              '<div class="space-y-0.5">' +
+                '<div class="font-black text-base text-[#5b478a]">✓ Pravilno!</div>' +
+                '<div class="text-xs sm:text-sm font-bold text-[#533f82]">' + escapeHtml(ex.explain || "") + '</div>' +
+              '</div>';
+          } else {
+            footer.className = "fixed bottom-0 inset-x-0 z-30 bg-[#fff0f0] border-t-2 border-[#ea2b2b]";
+            actionBtn.className = "btn-3d btn-red rounded-2xl px-7 py-3.5 font-black text-sm uppercase tracking-wider shrink-0";
+            const correctLabel = ex.type === "tiles"
+              ? (ex.target || []).join(" ")
+              : ex.type === "match"
+                ? "Vsi pari povezani"
+                : (ex.answer || "");
+            feedbackArea.innerHTML =
+              '<div class="space-y-0.5">' +
+                '<div class="font-black text-base text-[#c41c1c]">✕ Ni čisto prav</div>' +
+                '<div class="text-xs sm:text-sm font-bold text-[#9c1717]">Pravilni odgovor: <strong>' + escapeHtml(correctLabel) + '</strong>. ' + escapeHtml(ex.explain || "") + '</div>' +
+              '</div>';
+          }
+        }
+      }
+
+      function renderSummaryView(outOfHearts) {
+        state.view = "summary";
+        document.getElementById("home-view").classList.add("hidden");
+        document.getElementById("lesson-view").classList.add("hidden");
+        document.getElementById("lesson-footer").classList.add("hidden");
+        document.getElementById("summary-view").classList.remove("hidden");
+
+        const earnedXp = outOfHearts ? 5 : (state.correctCount * 5 + 10);
+        if (!outOfHearts) {
+          state.xp += earnedXp;
+          if (state.activeUnitId && state.completedUnits.indexOf(state.activeUnitId) === -1) {
+            state.completedUnits.push(state.activeUnitId);
+          }
+          if (state.hearts === 0) {
+            state.hearts = 3;
+          }
+          recordRecentExerciseIds(state.lessonQueue.map(function (e) { return e.id; }));
+          SoundFX.complete();
+        } else {
+          state.xp += earnedXp;
+          savePersistentState();
+        }
+
+        const accuracy = state.totalAttempts > 0
+          ? Math.round((state.correctCount / state.totalAttempts) * 100)
+          : 100;
+
+        document.getElementById("summary-emoji").textContent = outOfHearts ? "💜" : "🎉";
+        document.getElementById("summary-title").textContent = outOfHearts
+          ? "Zmanjkalo je src — poskusi znova!"
+          : "Lekcija uspešno opravljena!";
+        document.getElementById("summary-subtitle").textContent = outOfHearts
+          ? "Vsak poskus te približa tekočemu branju cirilice. Naprej na novo rundo!"
+          : "Odlično! Tvoje oko vse hitreje prepozna ruske črke in besede.";
+        document.getElementById("summary-xp").textContent = "+" + earnedXp + " XP";
+        document.getElementById("summary-accuracy").textContent = accuracy + "%";
+
+        savePersistentState();
+        renderHud();
+        renderHomeView();
+      }
+
+      function switchToHomeView() {
+        state.view = "home";
+        document.getElementById("lesson-view").classList.add("hidden");
+        document.getElementById("summary-view").classList.add("hidden");
+        document.getElementById("lesson-footer").classList.add("hidden");
+        document.getElementById("home-view").classList.remove("hidden");
+        renderHud();
+        renderHomeView();
+      }
+
+      function startUnitLesson(unitId) {
+        const unit = UNITS.find(function (u) { return u.id === unitId; });
+        if (!unit) return;
+
+        if (state.hearts <= 0) {
+          state.hearts = MAX_HEARTS;
+        }
+
+        state.view = "lesson";
+        state.activeUnitId = unit.id;
+        state.lessonQueue = buildLessonQueue(unit);
+        state.lessonIndex = 0;
+        state.correctCount = 0;
+        state.totalAttempts = 0;
+        resetCurrentExerciseSelection();
+
+        document.getElementById("home-view").classList.add("hidden");
+        document.getElementById("summary-view").classList.add("hidden");
+        document.getElementById("lesson-view").classList.remove("hidden");
+
+        SoundFX.tap();
+        renderHud();
+        renderExercise();
+      }
+
+      function resetCurrentExerciseSelection() {
+        state.checkedCurrent = false;
+        state.lastAnswerCorrect = false;
+        state.selectedOption = null;
+        state.selectedTileIndices = [];
+        state.matchedPairs = [];
+        state.pendingMatchLeft = null;
+        state.wrongMatchPair = null;
+      }
+
+      /* =====================================================================
+         8. CHECKING ANSWERS & ADVANCING LESSON
+         ===================================================================== */
+      function evaluateCurrentExercise() {
+        const ex = getCurrentExercise();
+        if (!ex || state.checkedCurrent) return;
+
+        state.totalAttempts += 1;
+        let isCorrect = false;
+
+        if (ex.type === "mc") {
+          isCorrect = state.selectedOption === ex.answer;
+        } else if (ex.type === "tiles") {
+          const built = state.selectedTileIndices.map(function (idx) {
+            return ex.shuffledTiles[idx];
+          });
+          const expected = ex.target || [];
+          isCorrect = built.length === expected.length && built.every(function (val, i) {
+            return val === expected[i];
+          });
+        } else if (ex.type === "match") {
+          isCorrect = Array.isArray(ex.pairs) && state.matchedPairs.length === ex.pairs.length;
+        }
+
+        state.checkedCurrent = true;
+        state.lastAnswerCorrect = isCorrect;
+
+        if (isCorrect) {
+          state.correctCount += 1;
+          SoundFX.correct();
+        } else {
+          state.hearts = Math.max(0, state.hearts - 1);
+          SoundFX.wrong();
+          savePersistentState();
+        }
+
+        renderHud();
+        renderExercise();
+      }
+
+      function handlePrimaryAction() {
+        const ex = getCurrentExercise();
+        if (!ex) return;
+
+        if (!state.checkedCurrent) {
+          evaluateCurrentExercise();
+          return;
+        }
+
+        if (state.hearts <= 0 && !state.lastAnswerCorrect) {
+          renderSummaryView(true);
+          return;
+        }
+
+        if (state.lessonIndex < state.lessonQueue.length - 1) {
+          state.lessonIndex += 1;
+          resetCurrentExerciseSelection();
+          SoundFX.tap();
+          renderExercise();
+        } else {
+          renderSummaryView(false);
+        }
+      }
+
+      /* =====================================================================
+         9. ABECEDA MODAL & CONFIRMATION MODAL
+         ===================================================================== */
+      function renderAbecedaList(filterQuery) {
+        const listEl = document.getElementById("abeceda-list");
+        if (!listEl) return;
+
+        const q = String(filterQuery || "").trim().toLowerCase();
+        const filtered = ALPHABET_33.filter(function (item) {
+          if (!q) return true;
+          return (
+            item.letter.toLowerCase().indexOf(q) !== -1 ||
+            item.slo.toLowerCase().indexOf(q) !== -1 ||
+            item.note.toLowerCase().indexOf(q) !== -1
+          );
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="col-span-full text-center text-sm font-bold text-[#7d7494] py-6">Ni zadetkov za iskalni niz.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (item) {
+          return (
+            '<div class="bg-[#faf8fe] border-2 border-[#e5e0f0] rounded-2xl p-3 space-y-1">' +
+              '<div class="flex items-baseline justify-between gap-2">' +
+                '<span class="text-xl font-black text-[#2b2638]">' + escapeHtml(item.letter) + '</span>' +
+                '<span class="text-xs font-black px-2 py-0.5 rounded-lg bg-[#f3effa] text-[#68529c]">' + escapeHtml(item.slo) + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] font-bold text-[#665e7a] leading-snug">' + escapeHtml(item.note) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function openAbecedaModal() {
+        SoundFX.tap();
+        const modal = document.getElementById("abeceda-modal");
+        const input = document.getElementById("abeceda-filter-input");
+        if (input) input.value = "";
+        renderAbecedaList("");
+        if (modal) modal.classList.remove("hidden");
+      }
+
+      function closeAbecedaModal() {
+        const modal = document.getElementById("abeceda-modal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      let pendingConfirmCallback = null;
+
+      function openConfirmModal(title, message, onConfirm) {
+        pendingConfirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        document.getElementById("confirm-modal").classList.remove("hidden");
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmCallback = null;
+        document.getElementById("confirm-modal").classList.add("hidden");
+      }
+
+      /* =====================================================================
+         10. EVENT WIRING (ZERO INLINE HANDLER BUGS)
+         ===================================================================== */
+      function toggleHints() {
+        state.hintsEnabled = !state.hintsEnabled;
+        savePersistentState();
+        SoundFX.tap();
+        renderHud();
+        if (state.view === "lesson") {
+          renderExercise();
+        }
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        savePersistentState();
+        renderHud();
+        if (state.soundEnabled) {
+          SoundFX.tap();
+        }
+      }
+
+      function bindEvents() {
+        document.getElementById("brand-home-btn").addEventListener("click", function () {
+          if (state.view === "lesson") {
+            openConfirmModal(
+              "Zapustim lekcijo?",
+              "Trenutni napredek v tej lekciji ne bo shranjen.",
+              switchToHomeView
+            );
+          } else {
+            switchToHomeView();
+          }
+        });
+
+        document.getElementById("toggle-hints-top").addEventListener("click", toggleHints);
+        document.getElementById("toggle-hints-lesson").addEventListener("click", toggleHints);
+        document.getElementById("toggle-sound-btn").addEventListener("click", toggleSound);
+        document.getElementById("open-abeceda-btn").addEventListener("click", openAbecedaModal);
+        document.getElementById("close-abeceda-btn").addEventListener("click", closeAbecedaModal);
+
+        document.getElementById("abeceda-modal").addEventListener("click", function (e) {
+          if (e.target === e.currentTarget) {
+            closeAbecedaModal();
+          }
+        });
+
+        document.getElementById("abeceda-filter-input").addEventListener("input", function (e) {
+          renderAbecedaList(e.target.value);
+        });
+
+        document.getElementById("reset-progress-btn").addEventListener("click", function () {
+          openConfirmModal(
+            "Ponastavim ves napredek?",
+            "Zbrisali se bodo zbrani XP, opravljene enote in zgodovina nedavnih vaj.",
+            function () {
+              const fresh = defaultState();
+              state.xp = fresh.xp;
+              state.hearts = fresh.hearts;
+              state.completedUnits = fresh.completedUnits;
+              state.recentIds = fresh.recentIds;
+              savePersistentState();
+              SoundFX.tap();
+              renderHud();
+              renderHomeView();
+            }
+          );
+        });
+
+        document.getElementById("exit-lesson-btn").addEventListener("click", function () {
+          openConfirmModal(
+            "Zapustim lekcijo?",
+            "Ali želiš prekiniti trenutno vajo in se vrniti na izbor enot?",
+            switchToHomeView
+          );
+        });
+
+        document.getElementById("confirm-cancel-btn").addEventListener("click", closeConfirmModal);
+        document.getElementById("confirm-ok-btn").addEventListener("click", function () {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (cb) cb();
+        });
+
+        document.getElementById("units-container").addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-start-unit]");
+          if (!btn || btn.disabled) return;
+          const unitId = btn.getAttribute("data-start-unit");
+          if (unitId) {
+            startUnitLesson(unitId);
+          }
+        });
+
+        document.getElementById("exercise-container").addEventListener("click", function (e) {
+          const ex = getCurrentExercise();
+          if (!ex || state.checkedCurrent) return;
+
+          const mcBtn = e.target.closest("[data-mc-option]");
+          if (mcBtn && !mcBtn.disabled) {
+            state.selectedOption = mcBtn.getAttribute("data-mc-option");
+            SoundFX.tap();
+            renderExercise();
+            return;
+          }
+
+          const pickTileBtn = e.target.closest("[data-pick-tile]");
+          if (pickTileBtn && !pickTileBtn.disabled) {
+            const idx = Number(pickTileBtn.getAttribute("data-pick-tile"));
+            if (Number.isInteger(idx) && state.selectedTileIndices.indexOf(idx) === -1) {
+              state.selectedTileIndices.push(idx);
+              SoundFX.tap();
+              renderExercise();
+            }
+            return;
+          }
+
+          const removeTileBtn = e.target.closest("[data-remove-tile]");
+          if (removeTileBtn && !removeTileBtn.disabled) {
+            const idx = Number(removeTileBtn.getAttribute("data-remove-tile"));
+            state.selectedTileIndices = state.selectedTileIndices.filter(function (item) {
+              return item !== idx;
+            });
+            SoundFX.tap();
+            renderExercise();
+            return;
+          }
+
+          const leftMatchBtn = e.target.closest("[data-match-left]");
+          if (leftMatchBtn && !leftMatchBtn.disabled) {
+            const leftVal = leftMatchBtn.getAttribute("data-match-left");
+            state.wrongMatchPair = null;
+            state.pendingMatchLeft = state.pendingMatchLeft === leftVal ? null : leftVal;
+            SoundFX.tap();
+            renderExercise();
+            return;
+          }
+
+          const rightMatchBtn = e.target.closest("[data-match-right]");
+          if (rightMatchBtn && !rightMatchBtn.disabled) {
+            const rightVal = rightMatchBtn.getAttribute("data-match-right");
+            if (!state.pendingMatchLeft) return;
+
+            const leftVal = state.pendingMatchLeft;
+            const pairExists = Array.isArray(ex.pairs) && ex.pairs.some(function (p) {
+              return p.left === leftVal && p.right === rightVal;
+            });
+
+            if (pairExists) {
+              if (state.matchedPairs.indexOf(leftVal) === -1) {
+                state.matchedPairs.push(leftVal);
+              }
+              state.pendingMatchLeft = null;
+              state.wrongMatchPair = null;
+              SoundFX.tap();
+            } else {
+              state.wrongMatchPair = { left: leftVal, right: rightVal };
+              state.pendingMatchLeft = null;
+              SoundFX.wrong();
+            }
+            renderExercise();
+          }
+        });
+
+        document.getElementById("primary-action-btn").addEventListener("click", handlePrimaryAction);
+
+        document.getElementById("retry-unit-btn").addEventListener("click", function () {
+          if (state.activeUnitId) {
+            startUnitLesson(state.activeUnitId);
+          } else {
+            switchToHomeView();
+          }
+        });
+
+        document.getElementById("back-to-path-btn").addEventListener("click", switchToHomeView);
+
+        document.getElementById("dismiss-error-btn").addEventListener("click", function () {
+          document.getElementById("error-banner").classList.add("hidden");
+        });
+      }
+
+      /* =====================================================================
+         11. INITIALIZATION
+         ===================================================================== */
+      function init() {
+        loadPersistentState();
+        bindEvents();
+        renderHud();
+        renderHomeView();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
